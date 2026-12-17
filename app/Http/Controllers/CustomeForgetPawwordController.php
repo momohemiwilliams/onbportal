@@ -37,7 +37,7 @@ class CustomeForgotPasswordController extends Controller
             $message->subject('Reset Password');
         });
 
-        return back()->with('message', 'We have e-mailed your password reset link!');
+        return back()->with('message', 'We have emailed your password reset link.');
     }
     /**
      * Write code on Method

@@ -260,7 +260,7 @@
                                             'particulars_of_directors' => 'Particulars of Directors - CAC Form 7',
                                             'particulars_of_shareholders' => 'Particulars of Shareholders - CAC Form 2',
                                             'evidence_of_securities_and_exchange_commission' => 'Evidence of SEC Registration',
-                                            'evidence_of_sec_renewal' => 'Evidence of Renewal of SEC Registration (Screenshot from SEC ePortal)',
+                                            'evidence_of_sec_renewal' => 'Evidence of Current Year SEC Registration Renewal',
                                             'evidence_of_trading_exchange_license' => 'Evidence of Trading Exchange License/Approval',
                                             'evidence_of_registration_from_regulatory' => 'Evidence of Registration from other Regulatory bodies',
                                         ];

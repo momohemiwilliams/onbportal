@@ -277,7 +277,7 @@ class AuthController extends Controller
                 return \redirect(route('login'))->with('success', 'Your email has been verified');
             } else {
                 Auth::logout();
-                return \redirect(route('login'))->with('success', 'Your email has already been verified. Login to contine');
+                return \redirect(route('login'))->with('success', 'Your email has already been verified. Login to continue.');
 
                 //return \redirect()->back()->with('info', 'Your email has already been verified');
             }

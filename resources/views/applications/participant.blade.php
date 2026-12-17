@@ -1,6 +1,13 @@
 @extends('layouts.master')
 
 @section('content')
+@php
+    $st = (int) $eligibilityform->approval_status;
+    $groupCode = Auth::user()->internalGroupCode();
+    $isAdmin = Auth::user()->hasRole('Admin');
+@endphp
+
+<div class="nk-content">
 <style>
     .qdop-view-card {
         border-radius: 12px;
@@ -84,14 +91,6 @@
         border-top: 4px solid #ad8e4f;
     }
 </style>
-
-@php
-    $st = (int) $eligibilityform->approval_status;
-    $groupCode = Auth::user()->internalGroupCode();
-    $isAdmin = Auth::user()->hasRole('Admin');
-@endphp
-
-<div class="nk-content">
     <div class="container-fluid">
         <div class="nk-content-inner">
             <div class="nk-content-body">
@@ -379,7 +378,7 @@
                                         'particulars_of_directors' => 'Particulars of Directors (CAC Form 7)',
                                         'particulars_of_shareholders' => 'Particulars of Shareholders (CAC Form 2)',
                                         'evidence_of_securities_and_exchange_commission' => 'Evidence of SEC Registration',
-                                        'evidence_of_sec_renewal' => 'Evidence of Renewal of SEC Registration (Screenshot from SEC ePortal)',
+                                        'evidence_of_sec_renewal' => 'Evidence of Current Year SEC Registration Renewal',
                                         'evidence_of_trading_exchange_license' => 'Evidence of Trading Exchange License/Approval',
                                         'evidence_of_registration_from_regulatory' => 'Evidence of Registration from other Regulatory bodies',
                                     ];
@@ -513,7 +512,7 @@
                 <div class="modal-header"><h5 class="modal-title">Approve Application (MEG)</h5></div>
                 <div class="modal-body">
                     <div class="form-group">
-                        <label class="form-label">Upload Application Report (required, max 5MB) *</label>
+                        <label class="form-label">Upload Application Report (required, any file type, max 5MB) *</label>
                         <input type="file" name="document" class="form-control" required>
                     </div>
                 </div>

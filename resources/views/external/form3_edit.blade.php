@@ -25,7 +25,7 @@
                                                 ['name' => 'particulars_of_directors', 'label' => '4. Particulars of Directors - CAC Form 7 (include CAC 1.1 or Status Report where applicable) *', 'required' => true],
                                                 ['name' => 'particulars_of_shareholders', 'label' => '5. Particulars of Shareholders - CAC Form 2 or Status Report (if applicable)', 'required' => false],
                                                 ['name' => 'evidence_of_securities_and_exchange_commission', 'label' => '6. Evidence of SEC Registration (for SEC regulated entities) *', 'required' => true],
-                                                ['name' => 'evidence_of_sec_renewal', 'label' => '7. Evidence of Renewal of SEC Registration (Screenshot from SEC ePortal) *', 'required' => true],
+                                                ['name' => 'evidence_of_sec_renewal', 'label' => '7. Evidence of Current Year SEC Registration Renewal (for SEC regulated entities) *', 'required' => true],
                                                 ['name' => 'evidence_of_trading_exchange_license', 'label' => '8. Evidence of Trading Exchange License/Approval (if applicable)', 'required' => false],
                                                 ['name' => 'evidence_of_registration_from_regulatory', 'label' => '9. Evidence of Registration from other Regulatory bodies (if applicable)', 'required' => false],
                                             ];
