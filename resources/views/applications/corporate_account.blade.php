@@ -1,12 +1,12 @@
 @extends('layouts.master')
 
 @section('content')
+    <div class="nk-content ">
     <style>
         .others {
             display: none;
         }
     </style>
-    <div class="nk-content ">
         <div class="container-fluid">
             <div class="nk-content-inner">
                 <div class="nk-content-body">

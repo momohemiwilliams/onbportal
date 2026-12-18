@@ -1,6 +1,7 @@
 @extends('layouts.external')
 
 @section('content')
+<div class="nk-content">
 <style>
     .qdop-view-card {
         border-radius: 12px;
@@ -74,8 +75,6 @@
         height: 100%;
     }
 </style>
-
-<div class="nk-content">
     <div class="container-fluid">
         <div class="nk-content-inner">
             <div class="nk-content-body">

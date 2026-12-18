@@ -1,6 +1,7 @@
 @extends('layouts.external')
 
 @section('content')
+<div class="nk-content nk-content-fluid">
 <style>
     .qdop-dash-card {
         border-radius: 12px;
@@ -90,8 +91,6 @@
         box-shadow: 0 0 0 3px rgba(34, 52, 108, 0.12);
     }
 </style>
-
-<div class="nk-content nk-content-fluid">
     <div class="container-xl wide-lg">
         <div class="nk-content-body">
             <div class="nk-block-head nk-block-head-lg wide-sm mx-auto pb-4">
@@ -254,7 +253,7 @@
                                             <div class="d-flex flex-wrap mb-3" style="gap: 0.5rem;">
                                                 <a href="{{ route('external.application.show', $application->id) }}" class="btn btn-primary">View Information</a>
                                                 @if ($application->invoice_doc)
-                                                    <a href="{{ asset('invoice/' . $application->invoice_doc) }}" target="_blank" class="btn btn-outline-primary">Download Invoice</a>
+                                                    <a href="{{ asset('invoice/' . $application->invoice_doc) }}" download class="btn btn-outline-primary">Download Invoice</a>
                                                 @endif
                                             </div>
 
