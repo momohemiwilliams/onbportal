@@ -33,7 +33,7 @@
 
 <script src="{{ asset('assets/js/libs/datatable-btns.js')}}"></script>
 
-
+@include('layouts.partials.inactivity_timer')
 </body>
 
 </html>

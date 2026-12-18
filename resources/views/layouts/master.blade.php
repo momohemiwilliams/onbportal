@@ -55,6 +55,7 @@ span.classList.add("spinner-grow-sm");*/
 
 
 <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
+@include('layouts.partials.inactivity_timer')
 </body>
 
 </html>

@@ -120,6 +120,7 @@
                 });
             </script>
 
+@include('layouts.partials.inactivity_timer')
 </body>
 
 

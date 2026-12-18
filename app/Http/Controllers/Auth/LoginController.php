@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Auth;
 
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
@@ -58,5 +59,18 @@ class LoginController extends Controller
         Auth::logout();
 
         $this->middleware('guest')->except('logout');
+    }
+
+    /**
+     * Redirect to login screen when logged out due to inactivity.
+     */
+    protected function loggedOut(Request $request)
+    {
+        if ($request->boolean('inactive')) {
+            return redirect()->route('login')
+                ->with('warning', 'You have been logged out due to 5 minutes of inactivity.');
+        }
+
+        return redirect('/');
     }
 }
