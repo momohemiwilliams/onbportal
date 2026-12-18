@@ -14,24 +14,21 @@
     }
     .qdop-pub-logo {
         display: flex;
-        align-items: center;
-        gap: 12px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
         text-decoration: none !important;
     }
     .qdop-pub-logo img {
-        height: 38px;
+        height: 36px;
         width: auto;
     }
-    .qdop-pub-divider {
-        width: 1px;
-        height: 24px;
-        background-color: #cbd5e1;
-    }
     .qdop-pub-subtitle {
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 600;
         color: #475569;
         letter-spacing: 0.02em;
+        line-height: 1.2;
     }
     .qdop-pub-actions {
         display: flex;
@@ -70,7 +67,7 @@
         color: #ffffff !important;
     }
     @media (max-width: 768px) {
-        .qdop-pub-divider, .qdop-pub-subtitle {
+        .qdop-pub-subtitle {
             display: none;
         }
     }
@@ -79,7 +76,6 @@
 <header class="qdop-pub-header">
     <a href="{{ route('landing') }}" class="qdop-pub-logo">
         <img src="{{ asset('assets/images/FMDQ_Logo.png') }}" alt="FMDQ Logo">
-        <span class="qdop-pub-divider"></span>
         <span class="qdop-pub-subtitle">Q-Depository Onboarding Portal</span>
     </a>
     <div class="qdop-pub-actions">
