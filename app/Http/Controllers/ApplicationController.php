@@ -83,6 +83,10 @@ class ApplicationController extends Controller
             return redirect()->back()->with('info', 'Application Rejected and Participant Notified.');
         }
 
+        if (!$app->invoice_doc || !$app->receipt_doc) {
+            return redirect()->back()->with('error', 'Cannot confirm payment until both the Application Invoice and Participant Payment Receipt have been uploaded.');
+        }
+
         $app->payment_confirmed = true;
         $app->approval_status = MemberOnboarding::STATUS_DSD_APPROVED;
         $app->save();

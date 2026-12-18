@@ -202,16 +202,23 @@
 
                                             <!-- DSD Actions -->
                                             @if($groupCode === 'DSD' && $st === 5)
+                                                @if($eligibilityform->invoice_doc && !$eligibilityform->receipt_doc)
+                                                    <div class="alert alert-warning mb-3">
+                                                        Invoice uploaded. Waiting for the participant to upload their <strong>Payment Receipt</strong> before payment can be confirmed.
+                                                    </div>
+                                                @endif
                                                 <div class="d-flex flex-wrap" style="gap: 0.5rem;">
                                                     @if(!$eligibilityform->invoice_doc)
                                                         <button class="btn btn-success" data-toggle="modal" data-target="#dsdInvoiceModal">Approve &amp; Upload Invoice</button>
-                                                    @else
+                                                    @elseif($eligibilityform->receipt_doc)
                                                         <form action="{{ route('internal.review.dsd') }}" method="POST" class="d-inline">
                                                             @csrf
                                                             <input type="hidden" name="app_code" value="{{ $eligibilityform->app_code }}">
                                                             <input type="hidden" name="status" value="11">
                                                             <button type="submit" class="btn btn-success">Confirm Payment &amp; Forward to MEG</button>
                                                         </form>
+                                                    @else
+                                                        <button type="button" class="btn btn-success" disabled title="Waiting for participant payment receipt">Confirm Payment &amp; Forward to MEG</button>
                                                     @endif
                                                     <button class="btn btn-danger" data-toggle="modal" data-target="#dsdRejectModal">Reject</button>
                                                 </div>
