@@ -3,11 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Models\LoginCount;
+use App\Services\PasswordPolicy;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class PasswordChnageController extends Controller
@@ -29,25 +26,11 @@ class PasswordChnageController extends Controller
     public function changePassword(Request $request)
     {
         $request->validate([
-            'password' => [
-                'required',
-                'string',
-                'confirmed',
-                'min:8', // must be at least 8 characters in length
-                'regex:/[a-z]/', // must contain at least one lowercase letter
-                'regex:/[A-Z]/', // must contain at least one uppercase letter
-                'regex:/[0-9]/', // must contain at least one digit
-                'regex:/[@.$!%*#?&]/', // must contain a special character
-            ],
-            'password_confirmation' => 'required'
-        ], [
-            'password.required' => 'The password field is required.',
-            'password.string' => 'The password must be a string.',
-            'password.confirmed' => 'The passwords do not match.',
-            'password.min' => 'The password must be at least 8 characters.',
-            'password.regex' => 'The password must include uppercase, lowercase, numeric, and special characters.',
-            'password_confirmation.required' => 'Please confirm your password.'
-        ]);
+            'password' => PasswordPolicy::rules(),
+            'password_confirmation' => 'required',
+        ], array_merge(PasswordPolicy::messages('password'), [
+            'password_confirmation.required' => 'Please confirm your password.',
+        ]));
 
         $email = session('user_email_for_password_change');
         if (!$email) {
@@ -59,26 +42,20 @@ class PasswordChnageController extends Controller
             return redirect('login')->withErrors(['error' => 'User not found.']);
         }
 
-        // Check if the new password is in any of the last 10 used passwords
-        $loginCount =  LoginCount::orderby('id', 'DESC')->first();
-        $pastPasswords = $user->passwordHistories()->latest()->take($loginCount->login_history_count)->pluck('password');
-        foreach ($pastPasswords as $pastPassword) {
-            if (Hash::check($request->password, $pastPassword)) {
-                return back()->withErrors(['password' => 'You cannot reuse the password.']);
-            }
+        if (PasswordPolicy::isReused($user, $request->password)) {
+            return back()->withErrors(['password' => 'You cannot reuse any of your last ' . PasswordPolicy::settings()['history_count'] . ' passwords.']);
         }
 
         // Update the password
         $user->password = Hash::make($request->password);
         $user->password_changed_at = now();
+        $user->lockout_time = null;
+        $user->failed_logins = 0;
         $user->save();
 
-        // Add the new password to the history
-        $user->passwordHistories()->create(['password' => $user->password]);
+        PasswordPolicy::recordHistory($user);
 
         session()->forget('user_email_for_password_change');
-
-        //Auth::login($user); // Optionally log the user in automatically
 
         return redirect()->route('login')->with('success', 'Password changed successfully.');
     }

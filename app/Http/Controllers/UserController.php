@@ -64,6 +64,7 @@ class UserController extends Controller
 
         $user = User::create($input);
         $user->assignRole($request->input('roles'));
+        \App\Services\PasswordPolicy::recordHistory($user);
 
         $created_at = $user->created_at;
 

@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use App\Services\OtpService;
+use App\Services\PasswordPolicy;
 
 
 
@@ -134,11 +135,25 @@ class AuthController extends Controller
         }
 
         if (Hash::check($request->password, $user->password)) {
-            // Check if the password needs to be changed due to expiration
-            $loginCount = LoginCount::orderby('id', 'DESC')->first();
-            if ($user->password_changed_at && now()->diffInDays($user->password_changed_at) >= $loginCount->password_age) {
+            // Reset consecutive failed login counter on valid credentials
+            if ((int) $user->failed_logins > 0) {
+                $user->failed_logins = 0;
+                $user->save();
+            }
+
+            $policy = PasswordPolicy::settings();
+
+            // Enforce default password change on first login (internal users) or after password_age days
+            if ($user->password_changed_at === null && $user->usertype === 'internal') {
                 session(['user_email_for_password_change' => $user->email]);
-                return redirect(route('auth.password.change.form'))->with('error', 'Your password has expired, kindly reset your password.');
+                return redirect(route('auth.password.change.form'))
+                    ->with('error', 'You must change your default password on first login.');
+            }
+
+            if ($user->password_changed_at && now()->diffInDays($user->password_changed_at) >= $policy['password_age']) {
+                session(['user_email_for_password_change' => $user->email]);
+                return redirect(route('auth.password.change.form'))
+                    ->with('error', 'Your password has expired, kindly reset your password.');
             }
 
             // Auth::login($user);
@@ -172,16 +187,16 @@ class AuthController extends Controller
                 }
             }
         } else {
-            // Increment failed login attempts
-            $user->failed_logins += 1;
-            $loginCount = LoginCount::orderby('id', 'DESC')->first();
+            // Increment consecutive failed login attempts
+            $user->failed_logins = (int) $user->failed_logins + 1;
+            $policy = PasswordPolicy::settings();
 
-            if ($user->failed_logins >= $loginCount->login_count) {
+            if ($user->failed_logins >= $policy['max_attempts']) {
                 // Lock the account
                 $user->lockout_time = now();
                 $user->save();
                 session(['user_email_for_password_change' => $user->email]);
-                return back()->with('error', 'Your account has been locked. Please reset your password.');
+                return back()->with('error', 'Your account has been locked after ' . $policy['max_attempts'] . ' consecutive failed attempts. Please reset your password.');
             }
 
             $user->save();
@@ -223,20 +238,9 @@ class AuthController extends Controller
         $this->validate($request, [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            //'password' => ['required', 'string', 'min:6'],
             'phone' => ['required'],
-            'password' => [
-                'required',
-                'string',
-                'min:8',
-                'confirmed',
-                'regex:/[a-z]/',
-                'regex:/[A-Z]/',
-                'regex:/[0-9]/',
-                'regex:/[@.$!%*#?&]/',
-            ],
-
-        ]);
+            'password' => PasswordPolicy::rules(),
+        ], PasswordPolicy::messages('password'));
 
         $user = User::create([
             'name' => $request->name,
@@ -246,6 +250,9 @@ class AuthController extends Controller
             'usertype' => $request->usertype,
             'password' => bcrypt($request->password),
         ]);
+        $user->password_changed_at = now();
+        $user->save();
+        PasswordPolicy::recordHistory($user);
 
 
 

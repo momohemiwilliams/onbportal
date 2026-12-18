@@ -4,6 +4,7 @@ namespace App\Http\Controllers\External;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Services\PasswordPolicy;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
@@ -43,19 +44,8 @@ class ProfileController extends Controller
     {
         $request->validate([
             'password' => ['required', 'string'],
-            'new_password' => [
-                'required',
-                'string',
-                'min:8',
-                'confirmed',
-                'regex:/[a-z]/',
-                'regex:/[A-Z]/',
-                'regex:/[0-9]/',
-            ],
-        ], [
-            'new_password.confirmed' => 'New password and confirmation do not match.',
-            'new_password.regex' => 'New password must include uppercase, lowercase, and a number.',
-        ]);
+            'new_password' => PasswordPolicy::rules(),
+        ], PasswordPolicy::messages('new_password'));
 
         $user = Auth::user();
 
@@ -63,13 +53,15 @@ class ProfileController extends Controller
             return redirect()->back()->with('error', 'Your current password does not match.');
         }
 
-        if (strcmp($request->password, $request->new_password) === 0) {
-            return redirect()->back()->with('error', 'New password cannot be the same as your current password.');
+        if (PasswordPolicy::isReused($user, $request->new_password)) {
+            return redirect()->back()->with('error', 'You cannot reuse any of your last ' . PasswordPolicy::settings()['history_count'] . ' passwords.');
         }
 
         $user->password = Hash::make($request->new_password);
         $user->password_changed_at = now();
         $user->save();
+
+        PasswordPolicy::recordHistory($user);
 
         return redirect()->back()->with('success', 'Password updated successfully.');
     }
