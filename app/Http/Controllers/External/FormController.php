@@ -646,9 +646,10 @@ class FormController extends Controller
         // Send notifications safely (never crash submission if SMTP isn't reachable locally)
         try {
             $targetGroupName = $isMegResubmission ? 'MEG' : 'DSD';
+            $emailTemplate = $isMegResubmission ? 'emails.dsdapp_notify' : 'emails.formsubmit_notify';
             $group = Group::where('name', $targetGroupName)->first();
             if ($group && $group->email) {
-                Mail::send('emails.dsdapp_notify', [
+                Mail::send($emailTemplate, [
                     'email' => $group->email,
                     'institution' => $app->institution_name,
                     'subject' => 'Account Opening - ' . $app->institution_name,
